@@ -1,0 +1,6 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+body { background: #0d1117; }
+#root { min-height: 100svh; }
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; }
