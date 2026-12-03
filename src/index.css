@@ -4,3 +4,5 @@ body { background: #0d1117; }
 #root { min-height: 100svh; }
 button { font-family: inherit; }
 input, select, textarea { font-family: inherit; }
+/* Touch targets: at least 44px (Apple HIG) */
+button { min-height: 44px; min-width: 44px; }

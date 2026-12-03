@@ -95,6 +95,14 @@ const SAMPLE = [
 
 // ── SwipeCard ─────────────────────────────────────────────────────────────────
 const SWIPE_T = 80;
+
+// ── Typography ────────────────────────────────────────────────────────────────
+// Press Start 2P has no kana/kanji, so fall back to a readable Japanese font.
+const JP_FONT   = "'Hiragino Kaku Gothic ProN','Hiragino Sans','Meiryo',sans-serif";
+const GAME_FONT = `'Press Start 2P',${JP_FONT}`;
+// Root font-size per 文字サイズ setting; fz() sizes scale with it and never drop below 13px.
+const FONT_SCALES = [["small","小",14],["medium","中",16],["large","大",18]];
+const fz = px => `max(13px, ${Math.max(px,13)/16}rem)`;
 function SwipeCard({ tx, onClassify, hint, isGame }) {
   const [drag, setDrag] = useState({x:0,y:0,on:false});
   const start = useRef({x:0,y:0});
@@ -131,22 +139,22 @@ function SwipeCard({ tx, onClassify, hint, isGame }) {
         transition:drag.on?"none":"transform 0.4s cubic-bezier(0.34,1.56,0.64,1)",
         cursor:drag.on?"grabbing":"grab",userSelect:"none",touchAction:"none",zIndex:10}}>
       {ov&&<div style={{position:"absolute",inset:0,borderRadius:20,background:ov.bg,border:`3px solid ${ov.border}`,zIndex:5,display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
-        <span style={{fontSize:24,fontWeight:800,color:ov.color,transform:`rotate(${ov.rot})`}}>{ov.text}</span>
+        <span style={{fontSize:fz(24),fontWeight:800,color:ov.color,transform:`rotate(${ov.rot})`}}>{ov.text}</span>
       </div>}
       <div style={{background:"linear-gradient(145deg,#1e2540,#161d30)",borderRadius:20,padding:"24px 20px",boxShadow:"0 20px 50px rgba(0,0,0,0.7),inset 0 1px 0 rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.09)"}}>
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
-          <span style={{fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:6,background:sc.bg,color:sc.text}}>{tx.source}</span>
-          <span style={{fontSize:11,color:"#64748b",fontFamily:"monospace"}}>{tx.date}</span>
+          <span style={{fontSize:fz(11),fontWeight:700,padding:"3px 10px",borderRadius:6,background:sc.bg,color:sc.text}}>{tx.source}</span>
+          <span style={{fontSize:fz(11),color:"#64748b",fontFamily:"monospace"}}>{tx.date}</span>
         </div>
-        <div style={{fontSize:isGame?13:18,fontWeight:700,color:"#e2e8f0",marginBottom:8,lineHeight:1.4}}>{tx.description}</div>
-        <div style={{fontSize:40,fontWeight:700,color:"#f8fafc",letterSpacing:-2,fontFamily:"monospace",lineHeight:1}}>
+        <div style={{fontSize:fz(22),fontWeight:700,color:"#e2e8f0",marginBottom:8,lineHeight:1.4}}>{tx.description}</div>
+        <div style={{fontSize:fz(40),fontWeight:700,color:"#f8fafc",letterSpacing:-2,fontFamily:"monospace",lineHeight:1}}>
           ¥{tx.amount.toLocaleString()}
         </div>
-        {hint&&<div style={{marginTop:10,fontSize:11,color:"#93c5fd",background:"rgba(59,130,246,0.12)",padding:"5px 10px",borderRadius:8,border:"1px solid rgba(59,130,246,0.25)"}}>💡 前回: {hint}</div>}
+        {hint&&<div style={{marginTop:10,fontSize:fz(11),color:"#93c5fd",background:"rgba(59,130,246,0.12)",padding:"5px 10px",borderRadius:8,border:"1px solid rgba(59,130,246,0.25)"}}>💡 前回: {hint}</div>}
         <div style={{display:"flex",gap:6,marginTop:18}}>
           {btns.map(([d,lb,cl])=>(
             <div key={d} style={{flex:1,textAlign:"center",padding:"7px 4px",background:`${cl}18`,borderRadius:10,border:`1px solid ${cl}30`}}>
-              <div style={{fontSize:isGame?9:12,fontWeight:700,color:cl}}>{lb}</div>
+              <div style={{fontSize:fz(14),fontWeight:700,color:cl}}>{lb}</div>
             </div>
           ))}
         </div>
@@ -171,29 +179,29 @@ function ClassifyModal({ dir, account, onAccount, ratio, onRatio, onConfirm, onC
   if(step==="spell") return (
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.92)",zIndex:100,display:"flex",alignItems:"flex-end"}}>
       <div style={{background:"#0a0a14",borderRadius:"20px 20px 0 0",padding:"24px 18px 44px",width:"100%",maxWidth:420,margin:"0 auto",border:"1px solid rgba(245,158,11,0.4)",borderBottom:"none",boxShadow:"0 -20px 60px rgba(0,0,0,0.8)"}}>
-        <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:9,color:"#f59e0b",marginBottom:16,letterSpacing:1,lineHeight:2}}>
+        <div style={{fontFamily:GAME_FONT,fontSize:fz(15),color:"#f59e0b",marginBottom:16,letterSpacing:1,lineHeight:2}}>
           ✨ まほう を えらべ
         </div>
         <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:14}}>
           {spells.map(sp=>(
             <button key={sp.id} onClick={()=>applySpell(sp)} style={{
               padding:"14px 16px",borderRadius:12,border:"1px solid rgba(245,158,11,0.3)",
-              background:"rgba(245,158,11,0.06)",cursor:"pointer",fontFamily:"'Press Start 2P',monospace",
+              background:"rgba(245,158,11,0.06)",cursor:"pointer",fontFamily:GAME_FONT,
               display:"flex",justifyContent:"space-between",alignItems:"center",
             }}>
-              <span style={{fontSize:11,color:"#f8fafc"}}>{sp.icon} {sp.name}</span>
-              <span style={{fontSize:8,color:"#f59e0b"}}>MP {sp.ratio}%</span>
+              <span style={{fontSize:fz(15),color:"#f8fafc",lineHeight:1.6}}>{sp.icon} {sp.name}</span>
+              <span style={{fontSize:fz(8),color:"#f59e0b"}}>MP {sp.ratio}%</span>
             </button>
           ))}
           <button onClick={()=>setStep("main")} style={{
             padding:"14px 16px",borderRadius:12,border:"1px solid rgba(255,255,255,0.1)",
-            background:"rgba(255,255,255,0.04)",cursor:"pointer",fontFamily:"'Press Start 2P',monospace",
+            background:"rgba(255,255,255,0.04)",cursor:"pointer",fontFamily:GAME_FONT,
             display:"flex",justifyContent:"space-between",alignItems:"center",
           }}>
-            <span style={{fontSize:9,color:"#94a3b8"}}>⚙️ カスタム</span>
+            <span style={{fontSize:fz(14),color:"#94a3b8",lineHeight:1.6}}>⚙️ カスタム</span>
           </button>
         </div>
-        <button onClick={onCancel} style={{width:"100%",padding:12,borderRadius:12,border:"1px solid rgba(255,255,255,0.1)",background:"transparent",color:"#64748b",fontSize:9,cursor:"pointer",fontFamily:"'Press Start 2P',monospace"}}>
+        <button onClick={onCancel} style={{width:"100%",padding:12,borderRadius:12,border:"1px solid rgba(255,255,255,0.1)",background:"transparent",color:"#64748b",fontSize:fz(9),cursor:"pointer",fontFamily:GAME_FONT}}>
           ← もどる
         </button>
       </div>
@@ -204,10 +212,10 @@ function ClassifyModal({ dir, account, onAccount, ratio, onRatio, onConfirm, onC
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.88)",zIndex:100,display:"flex",alignItems:"flex-end"}}>
       <div style={{background:"#131927",borderRadius:"20px 20px 0 0",padding:"24px 18px 44px",width:"100%",maxWidth:420,margin:"0 auto",border:"1px solid rgba(255,255,255,0.09)",borderBottom:"none",boxShadow:"0 -20px 60px rgba(0,0,0,0.6)"}}>
         <div style={{textAlign:"center",marginBottom:16}}>
-          <div style={{display:"inline-block",padding:"4px 14px",borderRadius:20,background:`${accent}20`,color:accent,fontSize:13,fontWeight:700,marginBottom:4}}>
+          <div style={{display:"inline-block",padding:"4px 14px",borderRadius:20,background:`${accent}20`,color:accent,fontSize:fz(13),fontWeight:700,marginBottom:4}}>
             {isSplit?"家事按分":"事業用"}
           </div>
-          <div style={{fontSize:16,fontWeight:700,color:"#f1f5f9"}}>勘定科目を選択</div>
+          <div style={{fontSize:fz(16),fontWeight:700,color:"#f1f5f9"}}>勘定科目を選択</div>
         </div>
 
         {isSplit&&(
@@ -217,9 +225,9 @@ function ClassifyModal({ dir, account, onAccount, ratio, onRatio, onConfirm, onC
                 flex:1,padding:"8px 4px",borderRadius:10,border:"1px solid rgba(245,158,11,0.3)",
                 background:"rgba(245,158,11,0.06)",cursor:"pointer",textAlign:"center",
               }}>
-                <div style={{fontSize:16}}>{sp.icon}</div>
-                <div style={{fontSize:9,color:"#f59e0b",fontWeight:700}}>{sp.name}</div>
-                <div style={{fontSize:9,color:"#64748b"}}>{sp.ratio}%</div>
+                <div style={{fontSize:fz(16)}}>{sp.icon}</div>
+                <div style={{fontSize:fz(9),color:"#f59e0b",fontWeight:700}}>{sp.name}</div>
+                <div style={{fontSize:fz(9),color:"#64748b"}}>{sp.ratio}%</div>
               </button>
             ))}
           </div>
@@ -227,7 +235,7 @@ function ClassifyModal({ dir, account, onAccount, ratio, onRatio, onConfirm, onC
 
         <div style={{display:"flex",flexWrap:"wrap",gap:6,marginBottom:14}}>
           {accounts.map(a=>(
-            <button key={a} onClick={()=>onAccount(a)} style={{padding:"6px 12px",borderRadius:10,cursor:"pointer",fontSize:12,fontWeight:600,
+            <button key={a} onClick={()=>onAccount(a)} style={{padding:"6px 12px",borderRadius:10,cursor:"pointer",fontSize:fz(12),fontWeight:600,
               border:account===a?`2px solid ${accent}`:"2px solid rgba(255,255,255,0.1)",
               background:account===a?`${accent}20`:"transparent",
               color:account===a?accent:"#94a3b8",fontFamily:"inherit",transition:"all 0.15s"}}>
@@ -239,21 +247,21 @@ function ClassifyModal({ dir, account, onAccount, ratio, onRatio, onConfirm, onC
         {isSplit&&(
           <div style={{marginBottom:14,background:"rgba(255,255,255,0.04)",borderRadius:12,padding:"12px 14px",border:"1px solid rgba(255,255,255,0.07)"}}>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
-              <span style={{fontSize:12,color:"#94a3b8"}}>事業用比率</span>
-              <span style={{fontSize:17,fontWeight:700,color:"#f59e0b",fontFamily:"monospace"}}>{ratio}%</span>
+              <span style={{fontSize:fz(12),color:"#94a3b8"}}>事業用比率</span>
+              <span style={{fontSize:fz(22),fontWeight:700,color:"#f59e0b",fontFamily:"monospace"}}>{ratio}%</span>
             </div>
             <input type="range" min="10" max="90" step="10" value={ratio} onChange={e=>onRatio(+e.target.value)} style={{width:"100%",accentColor:"#f59e0b"}}/>
-            <div style={{display:"flex",justifyContent:"space-between",fontSize:10,color:"#475569",marginTop:4}}>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:fz(10),color:"#475569",marginTop:4}}>
               <span>← 私用 {100-ratio}%</span><span>事業用 {ratio}% →</span>
             </div>
           </div>
         )}
 
         <div style={{display:"flex",gap:10}}>
-          <button onClick={onCancel} style={{flex:1,padding:13,borderRadius:12,border:"1px solid rgba(255,255,255,0.1)",background:"transparent",color:"#64748b",fontSize:14,cursor:"pointer",fontFamily:"inherit"}}>
+          <button onClick={onCancel} style={{flex:1,padding:13,borderRadius:12,border:"1px solid rgba(255,255,255,0.1)",background:"transparent",color:"#64748b",fontSize:fz(14),cursor:"pointer",fontFamily:"inherit"}}>
             キャンセル
           </button>
-          <button onClick={()=>onConfirm(isSplit?"split":"business",account,ratio)} style={{flex:2,padding:13,borderRadius:12,border:"none",background:accent,color:"#000",fontSize:14,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
+          <button onClick={()=>onConfirm(isSplit?"split":"business",account,ratio)} style={{flex:2,padding:13,borderRadius:12,border:"none",background:accent,color:"#000",fontSize:fz(14),fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>
             確定する
           </button>
         </div>
@@ -268,10 +276,10 @@ function ExpBar({ exp }) {
   return (
     <div style={{padding:"8px 16px 10px",background:"rgba(0,0,0,0.5)",borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:5}}>
-        <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:"#f59e0b",lineHeight:1.8}}>
+        <span style={{fontFamily:GAME_FONT,fontSize:fz(7),color:"#f59e0b",lineHeight:1.8}}>
           Lv{lvl.lv} {lvl.title}
         </span>
-        <span style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:"#475569"}}>
+        <span style={{fontFamily:GAME_FONT,fontSize:fz(7),color:"#475569"}}>
           {exp.toLocaleString()} EXP
         </span>
       </div>
@@ -279,7 +287,7 @@ function ExpBar({ exp }) {
         <div style={{height:"100%",borderRadius:4,background:"linear-gradient(90deg,#d97706,#fbbf24)",width:`${(lvl.progress*100).toFixed(1)}%`,transition:"width 0.6s ease"}}/>
       </div>
       {lvl.nextExp&&(
-        <div style={{fontSize:7,color:"#374151",marginTop:3,fontFamily:"'Press Start 2P',monospace",textAlign:"right"}}>
+        <div style={{fontSize:fz(7),color:"#374151",marginTop:3,fontFamily:GAME_FONT,textAlign:"right"}}>
           next {lvl.nextExp.toLocaleString()}
         </div>
       )}
@@ -292,16 +300,16 @@ function LevelUpOverlay({ level, onClose }) {
   return (
     <div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.93)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center",padding:24}}>
-        <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:10,color:"#f59e0b",marginBottom:20,lineHeight:2.5}}>
+        <div style={{fontFamily:GAME_FONT,fontSize:fz(16),color:"#f59e0b",marginBottom:20,lineHeight:2.5}}>
           ★ LEVEL UP! ★
         </div>
-        <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:28,color:"#fbbf24",marginBottom:12,letterSpacing:4}}>
+        <div style={{fontFamily:GAME_FONT,fontSize:fz(32),color:"#fbbf24",marginBottom:12,letterSpacing:4}}>
           Lv {level.lv}
         </div>
-        <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:10,color:"#f1f5f9",marginBottom:32,lineHeight:2}}>
+        <div style={{fontFamily:GAME_FONT,fontSize:fz(16),color:"#f1f5f9",marginBottom:32,lineHeight:2}}>
           {level.title}
         </div>
-        <div style={{fontFamily:"'Press Start 2P',monospace",fontSize:7,color:"#4b5563",lineHeight:2}}>
+        <div style={{fontSize:fz(15),color:"#94a3b8",lineHeight:2}}>
           タップして つづける
         </div>
       </div>
@@ -330,6 +338,7 @@ export default function App() {
   const [importSrc, setImportSrc] = useState("楽天カード");
   const [recLoad,   setRecLoad]   = useState(false);
   const [levelUp,   setLevelUp]   = useState(null);
+  const [fontScale, setFontScale] = useState(()=>lsGet("shinkoku_fontsize","medium"));
   const csvRef = useRef();
   const recRef = useRef();
   const prevExpRef = useRef(null);
@@ -339,6 +348,11 @@ export default function App() {
   useEffect(()=>{ lsSet("shinkoku_spells",spells); },[spells]);
   useEffect(()=>{ lsSet("shinkoku_accounts",accounts); },[accounts]);
   useEffect(()=>{ lsSet("shinkoku_memo",memoMap); },[memoMap]);
+  useEffect(()=>{
+    lsSet("shinkoku_fontsize",fontScale);
+    const px=(FONT_SCALES.find(([k])=>k===fontScale)||FONT_SCALES[1])[2];
+    document.documentElement.style.fontSize=`${px}px`;
+  },[fontScale]);
 
   const pending  = txs.filter(t=>t.status==="pending");
   const biz      = txs.filter(t=>t.status==="business");
@@ -430,8 +444,8 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
-  const gameFont = "'Press Start 2P',monospace";
-  const bodyFont = isGame ? gameFont : "'Hiragino Kaku Gothic ProN','Meiryo',sans-serif";
+  const gameFont = GAME_FONT;
+  const bodyFont = JP_FONT;
 
   return (
     <div style={{minHeight:"100svh",background:isGame?"#0d0d12":"#0d1117",color:"#f1f5f9",fontFamily:bodyFont,display:"flex",flexDirection:"column",maxWidth:420,margin:"0 auto",position:"relative"}}>
@@ -440,17 +454,17 @@ export default function App() {
       {/* ── Header ── */}
       <div style={{padding:"14px 16px 10px",display:"flex",justifyContent:"space-between",alignItems:"center",flexShrink:0,borderBottom:"1px solid rgba(255,255,255,0.07)"}}>
         <div>
-          <div style={{fontSize:isGame?7:9,color:"#475569",letterSpacing:3,fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2:1}}>
+          <div style={{fontSize:fz(13),color:"#475569",letterSpacing:isGame?1:3,fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2:1}}>
             {isGame?"SHINKOKU QUEST":"SHINKOKU"}
           </div>
-          <div style={{fontSize:isGame?11:20,fontWeight:700,letterSpacing:isGame?0:-0.5,fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2:1.3}}>
+          <div style={{fontSize:fz(isGame?16:22),fontWeight:700,letterSpacing:isGame?0:-0.5,fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2:1.3}}>
             {isGame?"シンコクエスト":"仕訳スワイプ"}
           </div>
         </div>
         <button onClick={()=>setIsGame(v=>!v)} style={{
           padding:"7px 13px",borderRadius:20,border:"1px solid rgba(255,255,255,0.15)",
           background:isGame?"rgba(245,158,11,0.15)":"rgba(255,255,255,0.06)",
-          color:isGame?"#f59e0b":"#64748b",fontSize:13,cursor:"pointer",
+          color:isGame?"#f59e0b":"#64748b",fontSize:fz(13),cursor:"pointer",
         }}>
           🎮 {isGame?"ゲーム":"通常"}
         </button>
@@ -462,10 +476,10 @@ export default function App() {
       {tab==="import"&&(
         <div style={{flex:1,overflowY:"auto",padding:"14px 16px"}}>
           <div style={{marginBottom:14}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>取込元を選択</div>
+            <div style={{fontSize:fz(11),color:"#64748b",marginBottom:8}}>取込元を選択</div>
             <div style={{display:"flex",flexWrap:"wrap",gap:7}}>
               {SOURCES.map(src=>(
-                <button key={src} onClick={()=>setImportSrc(src)} style={{padding:"7px 12px",borderRadius:10,cursor:"pointer",fontSize:12,fontWeight:600,fontFamily:"inherit",
+                <button key={src} onClick={()=>setImportSrc(src)} style={{padding:"7px 12px",borderRadius:10,cursor:"pointer",fontSize:fz(12),fontWeight:600,fontFamily:"inherit",
                   border:importSrc===src?"2px solid #60a5fa":"2px solid rgba(255,255,255,0.1)",
                   background:importSrc===src?"rgba(96,165,250,0.15)":"rgba(255,255,255,0.04)",
                   color:importSrc===src?"#60a5fa":"#64748b"}}>
@@ -476,27 +490,27 @@ export default function App() {
           </div>
 
           <div onClick={()=>csvRef.current?.click()} style={{background:"rgba(255,255,255,0.04)",borderRadius:16,padding:20,border:"2px dashed rgba(255,255,255,0.12)",cursor:"pointer",marginBottom:10,textAlign:"center"}}>
-            <div style={{fontSize:28,marginBottom:6}}>📄</div>
-            <div style={{fontSize:14,fontWeight:700,color:"#e2e8f0",marginBottom:3}}>CSV明細を取り込む</div>
-            <div style={{fontSize:11,color:"#475569"}}>{importSrc}のCSVファイル（Shift-JIS）</div>
+            <div style={{fontSize:fz(28),marginBottom:6}}>📄</div>
+            <div style={{fontSize:fz(14),fontWeight:700,color:"#e2e8f0",marginBottom:3}}>CSV明細を取り込む</div>
+            <div style={{fontSize:fz(11),color:"#475569"}}>{importSrc}のCSVファイル（Shift-JIS）</div>
             <input ref={csvRef} type="file" accept=".csv,text/csv" style={{display:"none"}} onChange={importCSV}/>
           </div>
 
           <div onClick={()=>!recLoad&&recRef.current?.click()} style={{background:"rgba(255,255,255,0.04)",borderRadius:16,padding:20,border:"2px dashed rgba(255,255,255,0.12)",cursor:recLoad?"wait":"pointer",marginBottom:14,textAlign:"center"}}>
             {recLoad
-              ? <div style={{color:"#a78bfa",fontSize:14,padding:"8px 0"}}>⏳ AI読み取り中...</div>
-              : <><div style={{fontSize:28,marginBottom:6}}>📷</div><div style={{fontSize:14,fontWeight:700,color:"#e2e8f0",marginBottom:3}}>レシートを撮影・選択</div><div style={{fontSize:11,color:"#475569"}}>AIが日付・金額・店名を自動抽出</div></>
+              ? <div style={{color:"#a78bfa",fontSize:fz(14),padding:"8px 0"}}>⏳ AI読み取り中...</div>
+              : <><div style={{fontSize:fz(28),marginBottom:6}}>📷</div><div style={{fontSize:fz(14),fontWeight:700,color:"#e2e8f0",marginBottom:3}}>レシートを撮影・選択</div><div style={{fontSize:fz(11),color:"#475569"}}>AIが日付・金額・店名を自動抽出</div></>
             }
             <input ref={recRef} type="file" accept="image/*" capture="environment" style={{display:"none"}} onChange={importReceipt}/>
           </div>
 
           <div style={{background:"rgba(255,255,255,0.03)",borderRadius:14,padding:"14px 16px",border:"1px solid rgba(255,255,255,0.07)",marginBottom:12}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:10}}>取込状況</div>
+            <div style={{fontSize:fz(11),color:"#64748b",marginBottom:10}}>取込状況</div>
             <div style={{display:"flex",gap:10}}>
               {[["未分類",pending.length,"#60a5fa"],["事業用",biz.length+split.length,"#10b981"],["私用",personal.length,"#f87171"]].map(([lb,ct,cl])=>(
                 <div key={lb} style={{flex:1,textAlign:"center",padding:"10px 0",background:`${cl}12`,borderRadius:10,border:`1px solid ${cl}25`}}>
-                  <div style={{fontSize:22,fontWeight:700,color:cl,fontFamily:"monospace"}}>{ct}</div>
-                  <div style={{fontSize:10,color:cl,opacity:0.8}}>{lb}</div>
+                  <div style={{fontSize:fz(22),fontWeight:700,color:cl,fontFamily:"monospace"}}>{ct}</div>
+                  <div style={{fontSize:fz(10),color:cl,opacity:0.8}}>{lb}</div>
                 </div>
               ))}
             </div>
@@ -504,7 +518,7 @@ export default function App() {
 
           {txs.length>0&&(
             <button onClick={()=>{ if(window.confirm("全データをリセットしますか？"))setTxs([]); }}
-              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"1px solid rgba(239,68,68,0.2)",background:"rgba(239,68,68,0.06)",color:"#f87171",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"1px solid rgba(239,68,68,0.2)",background:"rgba(239,68,68,0.06)",color:"#f87171",fontSize:fz(12),cursor:"pointer",fontFamily:"inherit"}}>
               🗑 全データをリセット
             </button>
           )}
@@ -516,13 +530,13 @@ export default function App() {
         <div style={{flex:1,position:"relative",overflow:"hidden"}}>
           {pending.length===0?(
             <div style={{height:"100%",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:20,gap:10}}>
-              <div style={{fontSize:52}}>{isGame?"🏆":"✅"}</div>
-              <div style={{fontSize:isGame?11:19,fontWeight:700,color:"#e2e8f0",fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2.2:1.3,textAlign:"center"}}>
+              <div style={{fontSize:fz(52)}}>{isGame?"🏆":"✅"}</div>
+              <div style={{fontSize:fz(isGame?16:22),fontWeight:700,color:"#e2e8f0",fontFamily:isGame?gameFont:"inherit",lineHeight:isGame?2.2:1.3,textAlign:"center"}}>
                 {isGame?"ぼうけんを おえた！":"分類完了！"}
               </div>
-              {isGame&&<div style={{fontSize:8,color:"#f59e0b",fontFamily:gameFont,lineHeight:2,textAlign:"center"}}>けいひ ¥{bizTotal.toLocaleString()} を かくとく！</div>}
-              <div style={{fontSize:13,color:"#64748b"}}>事業用 {biz.length+split.length}件 / 私用 {personal.length}件</div>
-              <button onClick={()=>setTab("export")} style={{padding:"13px 28px",borderRadius:14,border:"none",background:"#10b981",color:"#000",fontSize:isGame?9:15,fontWeight:700,cursor:"pointer",fontFamily:"inherit",marginTop:8}}>
+              {isGame&&<div style={{fontSize:fz(18),fontWeight:700,color:"#f59e0b",lineHeight:1.6,textAlign:"center"}}>けいひ ¥{bizTotal.toLocaleString()} を かくとく！</div>}
+              <div style={{fontSize:fz(13),color:"#64748b"}}>事業用 {biz.length+split.length}件 / 私用 {personal.length}件</div>
+              <button onClick={()=>setTab("export")} style={{padding:"13px 28px",borderRadius:14,border:"none",background:"#10b981",color:"#000",fontSize:fz(isGame?13:16),fontWeight:700,cursor:"pointer",fontFamily:isGame?gameFont:"inherit",marginTop:8}}>
                 {isGame?"やよいCSVを だす →":"やよいCSVを出力 →"}
               </button>
             </div>
@@ -541,7 +555,7 @@ export default function App() {
               <div style={{position:"absolute",bottom:0,left:0,right:0}}>
                 {isGame&&pending.length>0&&(
                   <div style={{textAlign:"center",paddingBottom:4}}>
-                    <span style={{fontFamily:gameFont,fontSize:7,color:"#374151"}}>のこり {pending.length} けん</span>
+                    <span style={{fontSize:fz(14),color:"#64748b"}}>のこり {pending.length} けん</span>
                   </div>
                 )}
                 <div style={{display:"flex",gap:8,padding:"0 16px 16px"}}>
@@ -549,7 +563,7 @@ export default function App() {
                     ? [["left","にげる","#ef4444"],["up","まほう","#f59e0b"],["right","たたかう","#10b981"]]
                     : [["left","私用","#ef4444"],["up","按分","#f59e0b"],["right","事業用","#10b981"]]
                   ).map(([d,lb,cl])=>(
-                    <button key={d} onClick={()=>classify(d)} style={{flex:1,padding:"12px 0",borderRadius:12,border:`2px solid ${cl}40`,background:`${cl}12`,color:cl,fontSize:isGame?8:14,fontWeight:700,cursor:"pointer",fontFamily:isGame?gameFont:"inherit"}}>
+                    <button key={d} onClick={()=>classify(d)} style={{flex:1,padding:"12px 0",borderRadius:12,border:`2px solid ${cl}40`,background:`${cl}12`,color:cl,fontSize:fz(isGame?13:16),fontWeight:700,cursor:"pointer",fontFamily:isGame?gameFont:"inherit",lineHeight:1.6}}>
                       {lb}
                     </button>
                   ))}
@@ -564,13 +578,13 @@ export default function App() {
       {tab==="export"&&(
         <div style={{flex:1,overflowY:"auto",padding:"14px 16px"}}>
           <div style={{background:"rgba(16,185,129,0.07)",borderRadius:18,padding:20,border:"1px solid rgba(16,185,129,0.2)",marginBottom:14}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:4}}>事業経費合計（按分後）</div>
-            <div style={{fontSize:34,fontWeight:700,fontFamily:"monospace",letterSpacing:-1,color:"#10b981"}}>¥{bizTotal.toLocaleString()}</div>
+            <div style={{fontSize:fz(11),color:"#64748b",marginBottom:4}}>事業経費合計（按分後）</div>
+            <div style={{fontSize:fz(36),fontWeight:700,fontFamily:"monospace",letterSpacing:-1,color:"#10b981"}}>¥{bizTotal.toLocaleString()}</div>
             <div style={{display:"flex",gap:12,marginTop:14}}>
               {[["事業用",biz.length,"#10b981"],["按分",split.length,"#f59e0b"],["私用",personal.length,"#f87171"],["未分類",pending.length,"#60a5fa"]].map(([lb,ct,cl])=>(
                 <div key={lb} style={{flex:1,textAlign:"center"}}>
-                  <div style={{fontSize:16,fontWeight:700,color:cl,fontFamily:"monospace"}}>{ct}</div>
-                  <div style={{fontSize:9,color:cl,opacity:0.7}}>{lb}</div>
+                  <div style={{fontSize:fz(16),fontWeight:700,color:cl,fontFamily:"monospace"}}>{ct}</div>
+                  <div style={{fontSize:fz(9),color:cl,opacity:0.7}}>{lb}</div>
                 </div>
               ))}
             </div>
@@ -580,33 +594,33 @@ export default function App() {
             [...biz,...split].reduce((acc,t)=>{ acc[t.debitAccount]=(acc[t.debitAccount]||0)+(t.status==="split"?Math.round(t.amount*t.splitRatio/100):t.amount); return acc; },{})
           ).length>0&&(
             <div style={{background:"rgba(255,255,255,0.03)",borderRadius:14,padding:"14px 16px",border:"1px solid rgba(255,255,255,0.07)",marginBottom:14}}>
-              <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>勘定科目別</div>
+              <div style={{fontSize:fz(11),color:"#64748b",marginBottom:8}}>勘定科目別</div>
               {Object.entries(
                 [...biz,...split].reduce((acc,t)=>{ const a=t.status==="split"?Math.round(t.amount*t.splitRatio/100):t.amount; acc[t.debitAccount]=(acc[t.debitAccount]||0)+a; return acc; },{})
               ).sort((a,b)=>b[1]-a[1]).map(([acct,amt])=>(
                 <div key={acct} style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
-                  <span style={{fontSize:13,color:"#94a3b8"}}>{acct}</span>
-                  <span style={{fontSize:13,fontWeight:700,color:"#e2e8f0",fontFamily:"monospace"}}>¥{amt.toLocaleString()}</span>
+                  <span style={{fontSize:fz(16),color:"#cbd5e1"}}>{acct}</span>
+                  <span style={{fontSize:fz(18),fontWeight:700,color:"#e2e8f0",fontFamily:"monospace"}}>¥{amt.toLocaleString()}</span>
                 </div>
               ))}
             </div>
           )}
 
           <div style={{marginBottom:14}}>
-            <div style={{fontSize:11,color:"#64748b",marginBottom:8}}>仕訳対象 ({biz.length+split.length}件)</div>
-            {[...biz,...split].length===0&&<div style={{textAlign:"center",padding:"20px 0",color:"#475569",fontSize:13}}>事業用に分類した明細がありません</div>}
+            <div style={{fontSize:fz(11),color:"#64748b",marginBottom:8}}>仕訳対象 ({biz.length+split.length}件)</div>
+            {[...biz,...split].length===0&&<div style={{textAlign:"center",padding:"20px 0",color:"#475569",fontSize:fz(13)}}>事業用に分類した明細がありません</div>}
             {[...biz,...split].map(t=>{
               const a=t.status==="split"?Math.round(t.amount*t.splitRatio/100):t.amount;
               const cl=t.status==="split"?"#fbbf24":"#34d399";
               return(
                 <div key={t.id} style={{background:"rgba(255,255,255,0.04)",borderRadius:12,padding:"11px 14px",marginBottom:6,border:"1px solid rgba(255,255,255,0.07)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
                   <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:13,fontWeight:600,color:"#e2e8f0",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.description}</div>
-                    <div style={{fontSize:11,color:"#64748b"}}>{t.date} · {t.debitAccount}{t.status==="split"?` (${t.splitRatio}%)`:""}</div>
+                    <div style={{fontSize:fz(18),fontWeight:600,color:"#e2e8f0",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.description}</div>
+                    <div style={{fontSize:fz(11),color:"#64748b"}}>{t.date} · {t.debitAccount}{t.status==="split"?` (${t.splitRatio}%)`:""}</div>
                   </div>
                   <div style={{textAlign:"right",flexShrink:0,marginLeft:10}}>
-                    <div style={{fontSize:14,fontWeight:700,color:cl,fontFamily:"monospace"}}>¥{a.toLocaleString()}</div>
-                    <div style={{fontSize:9,color:"#475569"}}>{t.source.slice(0,4)}</div>
+                    <div style={{fontSize:fz(20),fontWeight:700,color:cl,fontFamily:"monospace"}}>¥{a.toLocaleString()}</div>
+                    <div style={{fontSize:fz(9),color:"#475569"}}>{t.source.slice(0,4)}</div>
                   </div>
                 </div>
               );
@@ -614,12 +628,12 @@ export default function App() {
           </div>
 
           {(biz.length+split.length)>0&&(
-            <button onClick={exportCSV} style={{width:"100%",padding:16,borderRadius:14,border:"none",background:"#10b981",color:"#000",fontSize:15,fontWeight:700,cursor:"pointer",marginBottom:10,fontFamily:"inherit"}}>
+            <button onClick={exportCSV} style={{width:"100%",padding:16,borderRadius:14,border:"none",background:"#10b981",color:"#000",fontSize:fz(15),fontWeight:700,cursor:"pointer",marginBottom:10,fontFamily:"inherit"}}>
               📥 やよい仕訳日記帳CSVをDL
             </button>
           )}
           {pending.length>0&&(
-            <button onClick={()=>setTab("classify")} style={{width:"100%",padding:12,borderRadius:12,border:"1px solid rgba(96,165,250,0.3)",background:"rgba(96,165,250,0.08)",color:"#60a5fa",fontSize:14,fontWeight:600,cursor:"pointer",marginBottom:20,fontFamily:"inherit"}}>
+            <button onClick={()=>setTab("classify")} style={{width:"100%",padding:12,borderRadius:12,border:"1px solid rgba(96,165,250,0.3)",background:"rgba(96,165,250,0.08)",color:"#60a5fa",fontSize:fz(14),fontWeight:600,cursor:"pointer",marginBottom:20,fontFamily:"inherit"}}>
               残り{pending.length}件を分類する →
             </button>
           )}
@@ -630,47 +644,61 @@ export default function App() {
       {tab==="settings"&&(
         <div style={{flex:1,overflowY:"auto",padding:"14px 16px"}}>
           <div style={{marginBottom:24}}>
-            <div style={{fontSize:14,fontWeight:700,color:"#e2e8f0",marginBottom:12}}>✨ 按分スペル</div>
+            <div style={{fontSize:fz(16),fontWeight:700,color:"#e2e8f0",marginBottom:12}}>🔤 文字サイズ</div>
+            <div style={{display:"flex",gap:8}}>
+              {FONT_SCALES.map(([k,lb,px])=>(
+                <button key={k} onClick={()=>setFontScale(k)} style={{flex:1,padding:"10px 0",borderRadius:12,cursor:"pointer",fontSize:`${px}px`,fontWeight:700,fontFamily:"inherit",
+                  border:fontScale===k?"2px solid #60a5fa":"2px solid rgba(255,255,255,0.1)",
+                  background:fontScale===k?"rgba(96,165,250,0.15)":"transparent",
+                  color:fontScale===k?"#60a5fa":"#94a3b8"}}>
+                  {lb}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{marginBottom:24}}>
+            <div style={{fontSize:fz(16),fontWeight:700,color:"#e2e8f0",marginBottom:12}}>✨ 按分スペル</div>
             {spells.map((sp,i)=>(
               <div key={sp.id} style={{background:"rgba(255,255,255,0.04)",borderRadius:12,padding:"12px 14px",marginBottom:8,border:"1px solid rgba(255,255,255,0.07)"}}>
                 <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-                  <span style={{fontSize:18}}>{sp.icon}</span>
+                  <span style={{fontSize:fz(18)}}>{sp.icon}</span>
                   <input value={sp.name} onChange={e=>setSpells(ss=>ss.map((s,j)=>j===i?{...s,name:e.target.value}:s))}
-                    style={{flex:1,background:"transparent",border:"none",color:"#e2e8f0",fontSize:14,fontWeight:600,outline:"none",fontFamily:"inherit"}}/>
+                    style={{flex:1,background:"transparent",border:"none",color:"#e2e8f0",fontSize:fz(16),fontWeight:600,outline:"none",fontFamily:"inherit",minHeight:44}}/>
                   <button onClick={()=>setSpells(ss=>ss.filter((_,j)=>j!==i))}
-                    style={{background:"transparent",border:"none",color:"#ef4444",fontSize:18,cursor:"pointer",padding:4,lineHeight:1}}>✕</button>
+                    style={{background:"transparent",border:"none",color:"#ef4444",fontSize:fz(18),cursor:"pointer",padding:4,lineHeight:1}}>✕</button>
                 </div>
                 <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
-                  <span style={{fontSize:11,color:"#64748b",width:28}}>MP</span>
+                  <span style={{fontSize:fz(11),color:"#64748b",width:32}}>MP</span>
                   <input type="range" min="10" max="90" step="10" value={sp.ratio} onChange={e=>setSpells(ss=>ss.map((s,j)=>j===i?{...s,ratio:+e.target.value}:s))}
                     style={{flex:1,accentColor:"#f59e0b"}}/>
-                  <span style={{fontSize:13,color:"#f59e0b",fontFamily:"monospace",width:36,textAlign:"right"}}>{sp.ratio}%</span>
+                  <span style={{fontSize:fz(13),color:"#f59e0b",fontFamily:"monospace",width:44,textAlign:"right"}}>{sp.ratio}%</span>
                 </div>
                 <select value={sp.account} onChange={e=>setSpells(ss=>ss.map((s,j)=>j===i?{...s,account:e.target.value}:s))}
-                  style={{width:"100%",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",color:"#94a3b8",borderRadius:8,padding:"6px 10px",fontSize:12,fontFamily:"inherit"}}>
+                  style={{width:"100%",background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.1)",color:"#94a3b8",borderRadius:8,padding:"6px 10px",fontSize:fz(16),fontFamily:"inherit",minHeight:44}}>
                   <option value="">科目を選択（省略可）</option>
                   {accounts.map(a=><option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
             ))}
             <button onClick={()=>setSpells(ss=>[...ss,{id:`sp${Date.now()}`,name:"新しいスペル",icon:"⭐",ratio:50,account:""}])}
-              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"2px dashed rgba(245,158,11,0.3)",background:"rgba(245,158,11,0.04)",color:"#f59e0b",fontSize:12,cursor:"pointer",fontFamily:"inherit"}}>
+              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"2px dashed rgba(245,158,11,0.3)",background:"rgba(245,158,11,0.04)",color:"#f59e0b",fontSize:fz(12),cursor:"pointer",fontFamily:"inherit"}}>
               + スペルを追加
             </button>
           </div>
 
           <div>
-            <div style={{fontSize:14,fontWeight:700,color:"#e2e8f0",marginBottom:12}}>📖 勘定科目</div>
+            <div style={{fontSize:fz(16),fontWeight:700,color:"#e2e8f0",marginBottom:12}}>📖 勘定科目</div>
             {accounts.map((a,i)=>(
               <div key={i} style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
                 <input value={a} onChange={e=>setAccounts(ac=>ac.map((x,j)=>j===i?e.target.value:x))}
-                  style={{flex:1,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",color:"#e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:13,fontFamily:"inherit",outline:"none"}}/>
+                  style={{flex:1,background:"rgba(255,255,255,0.04)",border:"1px solid rgba(255,255,255,0.08)",color:"#e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:fz(16),fontFamily:"inherit",outline:"none",minHeight:44}}/>
                 <button onClick={()=>setAccounts(ac=>ac.filter((_,j)=>j!==i))}
-                  style={{background:"transparent",border:"none",color:"#ef4444",fontSize:18,cursor:"pointer",padding:4,lineHeight:1}}>✕</button>
+                  style={{background:"transparent",border:"none",color:"#ef4444",fontSize:fz(18),cursor:"pointer",padding:4,lineHeight:1}}>✕</button>
               </div>
             ))}
             <button onClick={()=>setAccounts(ac=>[...ac,"新しい科目"])}
-              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"2px dashed rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.03)",color:"#64748b",fontSize:12,cursor:"pointer",fontFamily:"inherit",marginTop:4}}>
+              style={{width:"100%",padding:"10px 0",borderRadius:12,border:"2px dashed rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.03)",color:"#64748b",fontSize:fz(12),cursor:"pointer",fontFamily:"inherit",marginTop:4}}>
               + 科目を追加
             </button>
           </div>
@@ -681,8 +709,8 @@ export default function App() {
       <div style={{flexShrink:0,background:"#0b0f1e",borderTop:"1px solid rgba(255,255,255,0.07)",display:"flex",paddingBottom:"max(env(safe-area-inset-bottom),12px)"}}>
         {TABS.map(({id,icon,label})=>(
           <button key={id} onClick={()=>setTab(id)} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:2,background:"transparent",border:"none",cursor:"pointer",padding:"10px 0",color:tab===id?"#60a5fa":"#475569",fontFamily:isGame?gameFont:"inherit"}}>
-            <span style={{fontSize:20}}>{icon}</span>
-            <span style={{fontSize:isGame?6:10,fontWeight:tab===id?700:400}}>{label}</span>
+            <span style={{fontSize:fz(22)}}>{icon}</span>
+            <span style={{fontSize:fz(13),fontWeight:tab===id?700:400}}>{label}</span>
             {tab===id&&<div style={{width:4,height:4,borderRadius:"50%",background:"#60a5fa",marginTop:2}}/>}
           </button>
         ))}
